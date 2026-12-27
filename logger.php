@@ -1,4 +1,9 @@
 <?php
+// Capture any accidental whitespace from includes so raw image bytes are not corrupted
+// (leading output breaks PNG/JPEG and Discord/link previews will not embed).
+if (ob_get_level() === 0) {
+    ob_start();
+}
 require_once('config.php');
 require_once('includes/utilities.php');
 require_once('includes/auto_delete_cleanup.php');
