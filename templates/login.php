@@ -4,31 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Serenity Share</title>
+    <link rel="stylesheet" href="assets/css/theme.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <style>
         .error-message {
-            background-color: #fef2f2;
-            border-left: 4px solid #e11d48;
-            padding: 15px;
+            background: rgba(232, 93, 93, 0.1);
+            border: 1px solid rgba(232, 93, 93, 0.28);
+            padding: 14px 16px;
             margin-bottom: 20px;
-            border-radius: 0 4px 4px 0;
-            color: #e11d48;
+            border-radius: var(--radius-sm);
+            color: #fca5a5;
         }
         .error-message h3 {
-            margin: 0 0 10px 0;
-            font-size: 1.1em;
+            margin: 0 0 8px 0;
+            font-size: 1em;
+            font-family: var(--font-display);
         }
         .error-message ul {
             margin: 0;
-            padding-left: 20px;
+            padding-left: 18px;
         }
         .error-message li {
-            margin: 5px 0;
+            margin: 4px 0;
         }
         .help-text {
-            font-size: 0.9em;
-            color: #6b7280;
-            margin-top: 5px;
+            font-size: 0.85em;
+            color: var(--color-muted);
+            margin-top: 4px;
         }
     </style>
 </head>
