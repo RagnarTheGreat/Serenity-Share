@@ -306,9 +306,34 @@
 }
 
 .button-qr {
-    background: var(--primary-color);
-    color: white;
-    border: none;
+    background: linear-gradient(165deg, var(--color-accent) 0%, #a88b4a 100%);
+    color: #0a0a0a;
+    border: 1px solid rgba(201, 169, 98, 0.35);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85em;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.2s, transform 0.2s;
+    white-space: nowrap;
+}
+
+.button-qr:hover {
+    background: linear-gradient(165deg, var(--color-accent-hover) 0%, var(--primary-color-dark) 100%);
+    transform: translateY(-1px);
+}
+
+.button-qr .qr-icon {
+    font-size: 1em;
+}
+
+.button-auto-delete {
+    background: var(--element-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
     padding: 6px 12px;
     border-radius: 6px;
     cursor: pointer;
@@ -320,14 +345,80 @@
     white-space: nowrap;
 }
 
-.button-qr:hover {
-    background: var(--primary-color-dark);
+.button-auto-delete:hover {
+    background: var(--bg-color);
+    border-color: var(--primary-color);
     transform: translateY(-2px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
-.button-qr .qr-icon {
+.button-auto-delete .auto-delete-icon {
     font-size: 1em;
+}
+
+/* Auto Delete Modal */
+.auto-delete-modal .auto-delete-filename {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    word-break: break-all;
+}
+
+.auto-delete-modal .auto-delete-hint {
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.auto-delete-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.auto-delete-presets .button-preset {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--element-bg);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.auto-delete-presets .button-preset:hover,
+.auto-delete-presets .button-preset.selected {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.auto-delete-custom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.auto-delete-custom label {
+    color: var(--text-secondary);
+}
+
+.auto-delete-input {
+    width: 70px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--element-bg);
+    color: var(--text-primary);
+}
+
+.auto-delete-select {
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--element-bg);
+    color: var(--text-primary);
 }
 
 /* QR Code Modal */
