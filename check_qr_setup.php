@@ -12,7 +12,7 @@ $vendorExists = file_exists($vendorPath);
 
 // Check PHP version
 $phpVersion = phpversion();
-$phpVersionOk = version_compare($phpVersion, '8.1.0', '>=');
+$phpVersionOk = version_compare($phpVersion, '8.2.0', '>=');
 
 // Check GD extension
 $gdEnabled = extension_loaded('gd');
@@ -108,7 +108,7 @@ $composerJsonExists = file_exists(__DIR__ . '/composer.json');
         <div class="check-item <?php echo $phpVersionOk ? 'check-ok' : 'check-error'; ?>">
             <div>
                 <strong>PHP Version</strong><br>
-                <small>Current: <?php echo $phpVersion; ?> (Requires: 8.1+)</small>
+                <small>Current: <?php echo $phpVersion; ?> (Requires: 8.2+)</small>
             </div>
             <span class="status <?php echo $phpVersionOk ? 'status-ok' : 'status-error'; ?>">
                 <?php echo $phpVersionOk ? '✅ OK' : '❌ TOO OLD'; ?>
@@ -155,8 +155,8 @@ composer install</pre>
         <?php elseif (!$phpVersionOk): ?>
         <div class="info">
             <h3>⚠️ PHP Version Too Old</h3>
-            <p>You need PHP 8.1 or higher for QR code generation. Current version: <?php echo $phpVersion; ?></p>
-            <p><strong>Solution:</strong> Upgrade PHP to version 8.1 or higher.</p>
+            <p>You need PHP 8.2 or higher for QR code generation. Current version: <?php echo $phpVersion; ?></p>
+            <p><strong>Solution:</strong> Upgrade PHP to version 8.2 or higher.</p>
         </div>
         <?php elseif (!$gdEnabled): ?>
         <div class="info">
@@ -164,7 +164,7 @@ composer install</pre>
             <p>The GD extension is required for generating QR code images.</p>
             <p><strong>Solution for Ubuntu/Debian:</strong></p>
             <pre style="background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto;">sudo apt-get install php-gd
-sudo systemctl restart apache2  # or: sudo systemctl restart php8.1-fpm</pre>
+sudo systemctl restart apache2  # or: sudo systemctl restart php8.3-fpm</pre>
         </div>
         <?php else: ?>
         <div class="info" style="background: #d4edda; border-left-color: #28a745;">
