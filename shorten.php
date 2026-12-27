@@ -22,6 +22,13 @@ if (!validateSession()) {
     exit;
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($_SESSION['csrf_token'] ?? '', (string) ($_POST['csrf_token'] ?? ''))) {
+    http_response_code(403);
+    header('Content-Type: application/json');
+    echo json_encode(['success' => false, 'error' => 'Invalid CSRF token']);
+    exit;
+}
+
 // Function to generate a unique short code
 function generateShortCode($length = 6) {
     $characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -79,7 +86,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_link'])) {
         }
         
         // Validate URL
-        if (!filter_var($originalUrl, FILTER_VALIDATE_URL)) {
+        if (!filter_var($originalUrl, FILTER_VALIDATE_URL)
+            || !in_array(strtolower((string) parse_url($originalUrl, PHP_URL_SCHEME)), ['http', 'https'], true)) {
             throw new Exception('Please enter a valid URL');
         }
         
@@ -137,10 +145,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_link'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_link'])) {
     header('Content-Type: application/json');
     
-    $code = $_POST['code'] ?? '';
+    $code = (string) ($_POST['code'] ?? '');
     $linkFile = $config['links_dir'] . $code . '.json';
     
-    if (file_exists($linkFile)) {
+    if (preg_match('/^[a-zA-Z0-9]+$/', $code) && file_exists($linkFile)) {
         @unlink($linkFile);
         echo json_encode(['success' => true]);
     } else {
@@ -157,170 +165,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_link'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo t('shorten.title', 'Link Shortener'); ?></title>
+    <link rel="stylesheet" href="assets/css/theme.css">
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/navigation.css">
     <link rel="stylesheet" href="assets/css/share.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
-    <style>
-        .link-form {
-            background: var(--card-bg, #1e1e1e);
-            padding: 30px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-            border: 1px solid var(--border-color, #2e2e2e);
-        }
-        
-        .links-list {
-            background: var(--card-bg, #1e1e1e);
-            padding: 30px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color, #2e2e2e);
-        }
-        
-        .link-card {
-            background: var(--bg-darker, #0a0a0a);
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            border: 1px solid var(--border-color, #2e2e2e);
-        }
-        
-        .link-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-        
-        .link-card h3 {
-            margin: 0;
-            color: var(--text-color, #e2e8f0);
-        }
-        
-        .link-details {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-bottom: 15px;
-        }
-        
-        .detail-item {
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .detail-item .label {
-            font-size: 0.9em;
-            color: var(--text-light, #94a3b8);
-            margin-bottom: 5px;
-        }
-        
-        .detail-item span {
-            color: var(--text-color, #e2e8f0);
-            word-break: break-all;
-        }
-        
-        .link-url {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-        
-        .link-url input {
-            flex: 1;
-            padding: 10px;
-            background: var(--bg-dark, #111111);
-            border: 1px solid var(--border-color, #2e2e2e);
-            border-radius: 6px;
-            color: var(--text-color, #e2e8f0);
-        }
-        
-        .badge {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 0.8em;
-            margin-left: 10px;
-        }
-        
-        .badge-clicks {
-            background: #3b82f6;
-            color: white;
-        }
-        
-        /* SweetAlert2 Dark Theme */
-        .swal2-popup {
-            background: var(--card-bg, #1e1e1e) !important;
-            color: var(--text-color, #e2e8f0) !important;
-            border: 1px solid var(--border-color, #2e2e2e) !important;
-        }
-        
-        .swal2-title {
-            color: var(--text-color, #e2e8f0) !important;
-        }
-        
-        .swal2-content {
-            color: var(--text-light, #94a3b8) !important;
-        }
-        
-        .swal2-html-container {
-            color: var(--text-color, #e2e8f0) !important;
-        }
-        
-        .swal2-html-container p {
-            color: var(--text-color, #e2e8f0) !important;
-        }
-        
-        .swal2-html-container strong {
-            color: var(--text-color, #e2e8f0) !important;
-        }
-        
-        .swal2-confirm {
-            background: var(--primary-color, #3b82f6) !important;
-            color: white !important;
-            border: none !important;
-        }
-        
-        .swal2-confirm:hover {
-            background: var(--primary-dark, #2563eb) !important;
-        }
-        
-        .swal2-cancel {
-            background: var(--bg-dark, #111111) !important;
-            color: var(--text-color, #e2e8f0) !important;
-            border: 1px solid var(--border-color, #2e2e2e) !important;
-        }
-        
-        .swal2-cancel:hover {
-            background: var(--card-bg, #1e1e1e) !important;
-        }
-        
-        .swal2-success {
-            border-color: #4CAF50 !important;
-        }
-        
-        .swal2-success [class^=swal2-success-line] {
-            background-color: #4CAF50 !important;
-        }
-        
-        .swal2-success .swal2-success-ring {
-            border-color: rgba(76, 175, 80, 0.3) !important;
-        }
-        
-        .swal2-error {
-            border-color: #f43f5e !important;
-        }
-        
-        .swal2-error [class^=swal2-x-mark-line] {
-            background-color: #f43f5e !important;
-        }
-        
-        .swal2-backdrop-show {
-            background: rgba(0, 0, 0, 0.8) !important;
-        }
-    </style>
 </head>
 <body>
     <?php require_once('includes/navigation.php'); ?>
@@ -334,7 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_link'])) {
                 <h2><?php echo t('shorten.create_new_link', 'Create New Short Link'); ?></h2>
                 <form id="linkForm" method="post" autocomplete="off">
                     <input type="hidden" name="create_link" value="1">
-                    <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
                     
                     <div class="form-group">
                         <label for="original_url"><?php echo t('shorten.original_url', 'Original URL'); ?>:</label>
@@ -446,6 +298,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_link'])) {
                     const formData = new FormData();
                     formData.append('delete_link', '1');
                     formData.append('code', code);
+                    formData.append('csrf_token', document.querySelector('input[name="csrf_token"]').value);
                     
                     fetch('shorten.php', {
                         method: 'POST',
