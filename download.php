@@ -1,9 +1,12 @@
 <?php
 require_once('config.php');
 require_once('includes/utilities.php');
+require_once('includes/session.php');
+
+initSecureSession();
 
 try {
-    if (!isset($_GET['id'])) {
+    if (!isset($_GET['id']) || !preg_match('/^[a-f0-9]{32}$/', (string) $_GET['id'])) {
         throw new Exception('No share ID provided');
     }
 
@@ -20,9 +23,22 @@ try {
         throw new Exception('Share has expired');
     }
 
-    // Set the zip name and path
-    $zipName = 'share_' . $shareId . '.zip';
-    $zipPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $zipName;
+    if (isset($metadata['password'])
+        && empty($_SESSION['unlocked_shares'][$shareId])
+        && !validateSession()) {
+        http_response_code(403);
+        throw new Exception('This share is password protected');
+    }
+
+    $shareRoot = realpath($sharePath);
+    $resolveSharedFile = function ($relativePath) use ($sharePath, $shareRoot) {
+        $resolved = realpath($sharePath . DIRECTORY_SEPARATOR . $relativePath);
+        if ($resolved === false || $shareRoot === false || !is_file($resolved)
+            || strpos($resolved, $shareRoot . DIRECTORY_SEPARATOR) !== 0) {
+            return false;
+        }
+        return $resolved;
+    };
 
     // Check if we're downloading a single file
     if (isset($_GET['file'])) {
@@ -40,8 +56,8 @@ try {
         }
         
         // Get the file path
-        $filePath = $sharePath . DIRECTORY_SEPARATOR . $fileToDownload['path'];
-        if (!file_exists($filePath)) {
+        $filePath = $resolveSharedFile($fileToDownload['path']);
+        if ($filePath === false) {
             throw new Exception('File not found on server');
         }
         
@@ -58,7 +74,9 @@ try {
         header('Pragma: no-cache');
         
         // Clear output buffer
-        ob_clean();
+        if (ob_get_level()) {
+            ob_clean();
+        }
         flush();
         
         // Send file
@@ -67,7 +85,8 @@ try {
     }
 
     // If we get here, we're downloading all files as a ZIP
-    // Create new ZIP
+    $zipName = 'share_' . $shareId . '.zip';
+    $zipPath = tempnam(sys_get_temp_dir(), 'share_');
     $zip = new ZipArchive();
     if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== TRUE) {
         throw new Exception('Cannot create zip file');
@@ -75,8 +94,8 @@ try {
 
     // Add files
     foreach ($metadata['files'] as $file) {
-        $filePath = $sharePath . DIRECTORY_SEPARATOR . $file['path'];
-        if (file_exists($filePath)) {
+        $filePath = $resolveSharedFile($file['path']);
+        if ($filePath !== false) {
             $zip->addFile($filePath, $file['path']);
         }
     }
@@ -90,7 +109,9 @@ try {
     header('Content-Length: ' . filesize($zipPath));
     
     // Clear output buffer
-    ob_clean();
+    if (ob_get_level()) {
+        ob_clean();
+    }
     flush();
     
     // Send file
@@ -101,6 +122,9 @@ try {
     exit;
 
 } catch (Exception $e) {
+    if (isset($zipPath) && is_file($zipPath)) {
+        @unlink($zipPath);
+    }
     error_log('Download error: ' . $e->getMessage());
     echo 'Error: ' . $e->getMessage();
 }
