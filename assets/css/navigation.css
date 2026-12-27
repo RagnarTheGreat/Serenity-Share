@@ -1,0 +1,197 @@
+/* Admin navigation — use with theme.css */
+
+.main-navigation {
+    background: rgba(14, 17, 24, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--color-border);
+    margin: -20px -20px 28px;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+.nav-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.nav-brand h1 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(8, 10, 14, 0.5);
+    border: 1px solid rgba(45, 53, 72, 0.6);
+}
+
+.nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--color-muted);
+    border: 1px solid transparent;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.nav-link i {
+    font-size: 0.85em;
+    opacity: 0.85;
+}
+
+.nav-link:hover {
+    color: var(--color-text);
+    background: rgba(201, 169, 98, 0.08);
+    border-color: rgba(201, 169, 98, 0.15);
+}
+
+.nav-link.active {
+    color: #0c0b08;
+    background: linear-gradient(165deg, var(--color-accent) 0%, #a88b4a 100%);
+    border-color: rgba(201, 169, 98, 0.4);
+    font-weight: 600;
+}
+
+.nav-link.active i {
+    opacity: 1;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.nav-link-danger {
+    background: rgba(232, 93, 93, 0.12) !important;
+    border-color: rgba(232, 93, 93, 0.25) !important;
+    color: #fca5a5 !important;
+}
+
+.nav-link-danger:hover {
+    background: rgba(232, 93, 93, 0.2) !important;
+    color: #fff !important;
+}
+
+.language-switcher {
+    position: relative;
+}
+
+.language-switcher select {
+    padding: 9px 32px 9px 36px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-bg-elevated);
+    color: var(--color-text);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%238b93a1' stroke-width='2'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+
+.language-switcher select:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-muted);
+}
+
+.language-switcher::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23c9a962'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M3.055 13H5a2 2 0 002 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z'/%3E%3C/svg%3E") center/contain no-repeat;
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+@media (max-width: 1024px) {
+    .nav-container {
+        padding: 12px 18px;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-navigation {
+        margin: -14px -14px 20px;
+    }
+
+    .nav-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .nav-brand {
+        text-align: center;
+    }
+
+    .nav-links {
+        justify-content: center;
+    }
+
+    .nav-actions {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .nav-link span {
+        display: none;
+    }
+
+    .nav-link {
+        padding: 10px 12px;
+    }
+
+    .nav-link-danger span {
+        display: inline;
+    }
+}
+
+.page-header {
+    margin-bottom: 24px;
+    padding: 18px 22px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.page-header h1 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+}
