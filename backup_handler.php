@@ -22,15 +22,15 @@ require_once('includes/session.php');
 initSecureSession();
 
 // Check if user is logged in
-if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+if (!validateSession()) {
     http_response_code(403);
     echo json_encode(['success' => false, 'error' => 'Unauthorized']);
     exit;
 }
 
 // Verify CSRF token
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['csrf_token'])) {
-    if (!isset($_SESSION['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string) ($_POST['csrf_token'] ?? ''))) {
         http_response_code(403);
         echo json_encode(['success' => false, 'error' => 'Invalid CSRF token']);
         exit;
@@ -392,10 +392,11 @@ function restoreBackup($backupFilename) {
     }
     
     $backupDir = $config['backup_dir'];
+    $backupFilename = basename((string) $backupFilename);
     $backupFile = $backupDir . $backupFilename;
     
     // Validate backup file
-    if (!file_exists($backupFile)) {
+    if (!preg_match('/\.zip$/i', $backupFilename) || !is_file($backupFile)) {
         return ['success' => false, 'error' => 'Backup file not found'];
     }
     
@@ -436,6 +437,10 @@ function restoreBackup($backupFilename) {
             
             foreach ($iterator as $file) {
                 if ($file->isFile()) {
+                    // img/ is web-served, so only restore media files (never .php, .htaccess, etc.)
+                    if (!in_array(strtolower($file->getExtension()), $config['allowed_types'] ?? ['jpg', 'jpeg', 'png', 'gif', 'mp4', 'webm'], true)) {
+                        continue;
+                    }
                     $relativePath = str_replace($imgSource, '', $file->getRealPath());
                     $destPath = $config['upload_dir'] . $relativePath;
                     $destDir = dirname($destPath);
@@ -461,6 +466,9 @@ function restoreBackup($backupFilename) {
             
             foreach ($iterator as $file) {
                 if ($file->isFile()) {
+                    if (in_array(strtolower($file->getFilename()), ['.htaccess', '.user.ini'], true)) {
+                        continue;
+                    }
                     $relativePath = str_replace($sharesSource, '', $file->getRealPath());
                     $destPath = $config['share_dir'] . $relativePath;
                     $destDir = dirname($destPath);
@@ -486,6 +494,9 @@ function restoreBackup($backupFilename) {
             
             foreach ($iterator as $file) {
                 if ($file->isFile()) {
+                    if (strtolower($file->getExtension()) !== 'json') {
+                        continue;
+                    }
                     $relativePath = str_replace($linksSource, '', $file->getRealPath());
                     $destPath = $config['links_dir'] . $relativePath;
                     $destDir = dirname($destPath);
@@ -535,7 +546,7 @@ function deleteBackup($backupFilename) {
     $realBackupFile = realpath($backupFile);
     $realBackupDir = realpath($backupDir);
     
-    if (strpos($realBackupFile, $realBackupDir) !== 0) {
+    if ($realBackupFile === false || strpos($realBackupFile, $realBackupDir . DIRECTORY_SEPARATOR) !== 0) {
         return ['success' => false, 'error' => 'Invalid backup file path'];
     }
     
