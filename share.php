@@ -46,9 +46,24 @@ function get_upload_error_message($error_code) {
     }
 }
 
-if (!isset($_GET['id'])) {
+$isShareView = $_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['id']);
+if (!$isShareView) {
     if (!validateSession()) {
-        showError(403, 'Access Denied', 'Please log in to access the share management.');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            http_response_code(403);
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'error' => 'Unauthorized']);
+            exit;
+        } else {
+            showError(403, 'Access Denied', 'Please log in to access the share management.');
+            exit;
+        }
+    }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['delete_share']) || isset($_POST['create_share']))
+        && !hash_equals($_SESSION['csrf_token'] ?? '', (string) ($_POST['csrf_token'] ?? ''))) {
+        http_response_code(403);
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'error' => 'Invalid CSRF token']);
         exit;
     }
 }
@@ -60,6 +75,9 @@ function getSharedLinks() {
     
     if (is_dir($config['share_dir'])) {
         foreach (glob($config['share_dir'] . '*', GLOB_ONLYDIR) as $shareDir) {
+            if (!preg_match('/^[a-f0-9]{32}$/', basename($shareDir))) {
+                continue;
+            }
             $metadataPath = $shareDir . '/metadata.json';
             if (file_exists($metadataPath)) {
                 $metadata = json_decode(file_get_contents($metadataPath), true);
@@ -94,10 +112,10 @@ function getSharedLinks() {
 
 
 if (isset($_POST['delete_share'])) {
-    $shareId = $_POST['share_id'];
+    $shareId = (string) ($_POST['share_id'] ?? '');
     $sharePath = $config['share_dir'] . $shareId;
     
-    if (file_exists($sharePath)) {
+    if (preg_match('/^[a-f0-9]{32}$/', $shareId) && is_dir($sharePath)) {
         deleteDirectory($sharePath);
         echo json_encode(['success' => true]);
     } else {
@@ -179,8 +197,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_share'])) {
                 }
                 
                 // Handle folder structure
-                $relativePath = isset($_POST['relative_path'][$key]) ? $_POST['relative_path'][$key] : '';
+                $relativePath = isset($_POST['relative_path'][$key]) ? str_replace('\\', '/', (string) $_POST['relative_path'][$key]) : '';
                 $destination = $sharePath;
+                
+                $baseName = basename(str_replace('\\', '/', $fileName));
+                $pathSegments = $relativePath === '' ? [] : explode('/', $relativePath);
+                $unsafePath = in_array(strtolower($baseName), ['.htaccess', '.user.ini'], true)
+                    || strpos($relativePath, "\0") !== false
+                    || (isset($relativePath[0]) && $relativePath[0] === '/');
+                foreach ($pathSegments as $segment) {
+                    if ($segment === '..' || in_array(strtolower($segment), ['.htaccess', '.user.ini'], true)) {
+                        $unsafePath = true;
+                    }
+                }
+                if ($unsafePath) {
+                    $uploadErrors[] = "Rejected unsafe file path: " . $fileName;
+                    continue;
+                }
                 
                 if ($relativePath) {
                     error_log("File has relative path: " . $relativePath);
@@ -200,7 +233,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_share'])) {
                     }
                 }
                 
-                $destination .= '/' . basename($fileName);
+                $destination .= '/' . $baseName;
                 error_log("Moving file to: " . $destination);
                 
                 if (!move_uploaded_file($tmpName, $destination)) {
@@ -318,6 +351,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_share'])) {
 
 // Handle GET requests next
 if (isset($_GET['id'])) {
+    if (!preg_match('/^[a-f0-9]{32}$/', $_GET['id'])) {
+        showError(404, 'Invalid Share', 'The requested share ID is invalid or malformed.');
+    }
+
     // Redirect to public share page if not logged in
     if (!isset($_SESSION['logged_in'])) {
         header('Location: public_share.php?id=' . $_GET['id']);
@@ -329,7 +366,6 @@ if (isset($_GET['id'])) {
     $metadataPath = $sharePath . '/metadata.json';
     
     if (!file_exists($metadataPath)) {
-        require_once('error.php');
         showError(404, 'Share Not Found', 'The requested share has expired or does not exist.');
     }
     
@@ -337,7 +373,6 @@ if (isset($_GET['id'])) {
     
     if (time() > $metadata['expires']) {
         deleteDirectory($sharePath);
-        require_once('error.php');
         showError(404, 'Share Expired', 'This share link has expired.');
     }
     
@@ -376,7 +411,6 @@ if (isset($_GET['id'])) {
             exit;
         } else {
             if (!password_verify($_POST['password'], $metadata['password'])) {
-                require_once('error.php');
                 showError(403, 'Access Denied', 'Incorrect password.');
             }
             $hasAccess = true;
@@ -386,7 +420,6 @@ if (isset($_GET['id'])) {
     }
     
     if (!$hasAccess) {
-        require_once('error.php');
         showError(403, 'Access Denied', 'You do not have permission to access this share.');
     }
     
@@ -398,7 +431,9 @@ if (isset($_GET['id'])) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Share Management</title>
+        <link rel="stylesheet" href="assets/css/theme.css">
         <link rel="stylesheet" href="assets/css/style.css">
+        <link rel="stylesheet" href="assets/css/navigation.css">
         <link rel="stylesheet" href="assets/css/share.css">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.0.0/css/all.min.css">
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -556,7 +591,9 @@ if (isset($_GET['download_all'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo t('share.title', 'Share Management'); ?></title>
+    <link rel="stylesheet" href="assets/css/theme.css">
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/navigation.css">
     <link rel="stylesheet" href="assets/css/share.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -575,13 +612,13 @@ if (isset($_GET['download_all'])) {
                 <h2><?php echo t('share.create_new_share', 'Create New Share'); ?></h2>
                 <form id="shareForm" method="post" enctype="multipart/form-data">
                     <input type="hidden" name="create_share" value="1">
-                    <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
                     
                     <div class="form-group">
                         <label for="files"><?php echo t('share.select_files', 'Select Files or Folders'); ?>:</label>
                         <div class="upload-zone" id="drop-zone">
                             <div class="upload-message">
-                                <span class="icon">📁</span>
+                                <span class="icon">??</span>
                                 <p><?php echo t('share.drag_drop', 'Drag and drop files or folders here'); ?></p>
                                 <p><?php echo t('share.or', 'or'); ?></p>
                                 <div class="upload-buttons">
@@ -633,7 +670,7 @@ if (isset($_GET['download_all'])) {
                     ?>
                     <div class="share-card">
                         <div class="share-header">
-                            <h3><?php echo t('share.share_id', 'Share #'); ?><?php echo $share['id']; ?></h3>
+                            <h3><?php echo t('share.share_id', 'Share #'); ?><?php echo htmlspecialchars($share['id']); ?></h3>
                         </div>
                         <div class="share-details">
                             <div class="detail-item">
@@ -656,11 +693,11 @@ if (isset($_GET['download_all'])) {
                             </div>
                         </div>
                         <div class="share-url">
-                            <input type="text" readonly value="<?php echo $share['url']; ?>">
+                            <input type="text" readonly value="<?php echo htmlspecialchars($share['url']); ?>">
                             <button class="button" onclick="copyToClipboard(this.previousElementSibling)">
                                 <i class="fa-regular fa-copy"></i> Copy
                             </button>
-                            <button class="button button-danger" onclick="deleteShare('<?php echo $share['id']; ?>')">
+                            <button class="button button-danger" onclick="deleteShare('<?php echo htmlspecialchars($share['id']); ?>')">
                                 <i class="fa-regular fa-trash-can"></i> Delete
                             </button>
                         </div>
@@ -681,9 +718,6 @@ if (isset($_GET['download_all'])) {
     </div>
     <div id="delete-dialog-overlay" class="delete-dialog-overlay" style="display: none;" onclick="hideDeleteDialog()"></div>
 
-    <script>
-        const secretKey = '<?php echo $config['secret_key']; ?>';
-    </script>
     <script src="assets/js/share.js"></script>
 </body>
 </html>
