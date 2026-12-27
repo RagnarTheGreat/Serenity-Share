@@ -1,6 +1,6 @@
 <?php
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 ini_set('display_startup_errors', 1);
 
 require_once('config.php');
@@ -49,7 +49,6 @@ if (!validateSession()) {
 
 // Add this to check configuration
 error_log("Config upload_dir: " . $config['upload_dir']);
-error_log("Config debug: " . ($config['debug'] ? 'true' : 'false'));
 
 // Add these constants
 define('THUMBNAIL_SIZE', 200);
@@ -251,7 +250,9 @@ if ($end_page - $start_page + 1 < MAX_PAGINATION_LINKS) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo t('gallery.title', 'Image Gallery'); ?> - Page <?php echo $gallery_current_page; ?></title>
+    <link rel="stylesheet" href="assets/css/theme.css">
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/navigation.css">
     <link rel="stylesheet" href="assets/css/gallery.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="assets/js/gallery.js?v=<?php echo filemtime('assets/js/gallery.js'); ?>" defer></script>
