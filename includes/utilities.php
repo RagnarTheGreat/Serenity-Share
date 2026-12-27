@@ -388,14 +388,24 @@ function createThumbnail($sourcePath, $thumbnailPath) {
     if (!$imageInfo) {
         return false;
     }
-    
-    // Check image dimensions - skip if too large to prevent timeouts
-    if (isset($imageInfo[0]) && isset($imageInfo[1])) {
-        $maxDimension = 10000; // Skip images larger than 10000px in any dimension
-        if ($imageInfo[0] > $maxDimension || $imageInfo[1] > $maxDimension) {
-            error_log("Skipping thumbnail creation for oversized image: " . basename($sourcePath) . " ({$imageInfo[0]}x{$imageInfo[1]})");
-            return false;
-        }
+
+    $srcW = (int) $imageInfo[0];
+    $srcH = (int) $imageInfo[1];
+    if ($srcW < 1 || $srcH < 1) {
+        return false;
+    }
+
+    // GD loads the full decoded bitmap into memory (~4+ bytes per pixel). A 4096×4096
+    // PNG can need 64MB+ in one allocation and exhaust typical 128MB memory_limit.
+    $maxSide = 4096;
+    $maxPixels = 7000000; // ~7 MP — safe headroom under 128MB with PHP + GD overhead
+    if ($srcW > $maxSide || $srcH > $maxSide) {
+        error_log("Skipping thumbnail (side > {$maxSide}px): " . basename($sourcePath) . " ({$srcW}x{$srcH})");
+        return false;
+    }
+    if (($srcW * $srcH) > $maxPixels) {
+        error_log("Skipping thumbnail (pixel count > {$maxPixels}): " . basename($sourcePath) . " ({$srcW}x{$srcH})");
+        return false;
     }
 
     // Create source image based on file type
@@ -722,5 +732,4 @@ function logImageAccess($filename) {
         error_log("Image access logging failed: " . $e->getMessage());
     }
 }
-?>
 
