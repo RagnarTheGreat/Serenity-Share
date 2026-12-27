@@ -5,7 +5,7 @@ This guide will help you install and configure Serenity Share on your web server
 ## Prerequisites
 
 - Web server (Apache, Nginx, etc.) with PHP support
-- PHP 8.1 or higher (required for QR code generation)
+- PHP 8.2 or higher (required for QR code generation)
 - PHP GD extension enabled (for image manipulation and QR code generation)
 - Composer (for installing QR code dependencies)
 - Write permissions for the web server user
@@ -155,7 +155,7 @@ If you're getting a "500 Internal Server Error" when trying to generate QR codes
    ```bash
    php -v
    ```
-   You need PHP 8.1 or higher for QR code generation.
+   You need PHP 8.2 or higher for QR code generation.
 
 4. **Verify GD extension is enabled:**
    ```bash
