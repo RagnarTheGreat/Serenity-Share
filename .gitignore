@@ -10,3 +10,21 @@ node_modules/
 *.swp
 *.swo
 *~
+
+# Runtime data from a live install (keep the folder READMEs)
+img/*
+thumbnails/*
+shares/*
+links/*
+backups/*
+cache/*
+tmp/*
+logs/*
+!img/README.md
+!thumbnails/README.md
+!shares/README.md
+!links/README.md
+!backups/README.md
+!cache/README.md
+!tmp/README.md
+!logs/README.md
