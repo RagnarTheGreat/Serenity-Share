@@ -1,1 +1,110 @@
-.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:30px}.dashboard-card{background:var(--element-bg);border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.1)}.dashboard-card h2{margin:0 0 15px;font-size:1.25rem;display:flex;align-items:center;gap:8px;color:var(--text-color)}.admin-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px}.admin-actions form{margin:0}.admin-actions .button{font-weight:500;padding:10px 20px}.system-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}.info-group{background:var(--element-bg);padding:15px;border-radius:8px;border:1px solid var(--border-color)}.info-group h3{margin:0 0 12px;font-size:.95rem;color:var(--secondary-text);padding-bottom:8px;border-bottom:1px solid var(--border-color)}.info-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:.9rem}.info-label{color:var(--secondary-text)}.info-value{font-weight:500;color:var(--text-color)}.storage-meter{height:20px;background:var(--border-color);border-radius:10px;overflow:hidden;margin:10px 0}.storage-used{height:100%;background:var(--accent-color);transition:width .3s ease}.info-label[data-type]::before{margin-right:5px}.info-label[data-type=images]::before{content:"🖼️"}.info-label[data-type=gifs]::before{content:"🎞️"}.info-label[data-type=videos]::before{content:"🎥"}.info-label[data-type=other]::before{content:"📄"}.info-value[data-status=enabled]{color:var(--success-color)}.info-value[data-status=disabled]{color:var(--danger-color)}.info-value.healthy{color:var(--success-color)}.info-value.warning{color:var(--warning-color)}@media (max-width:768px){.dashboard-grid{grid-template-columns:1fr}.admin-actions{flex-direction:column}.admin-actions .button{width:100%;justify-content:center}}
+/* Admin dashboard extras — after theme + style */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.dashboard-card {
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+
+.dashboard-card h2 {
+    margin: 0 0 15px;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-text);
+    font-family: var(--font-display);
+}
+
+.admin-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+
+.admin-actions form {
+    margin: 0;
+}
+
+.admin-actions .button {
+    font-weight: 500;
+}
+
+.system-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+}
+
+.info-group {
+    background: var(--color-surface);
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+}
+
+.info-group h3 {
+    margin: 0 0 12px;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 0.9rem;
+}
+
+.storage-meter {
+    height: 8px;
+    background: var(--color-bg-elevated);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 10px 0;
+    border: 1px solid var(--color-border);
+}
+
+.storage-used {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-teal-dim), var(--color-teal));
+    transition: width 0.3s ease;
+}
+
+.info-value[data-status="enabled"] {
+    color: var(--color-success);
+}
+
+.info-value[data-status="disabled"] {
+    color: var(--color-danger);
+}
+
+@media (max-width: 768px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-actions {
+        flex-direction: column;
+    }
+
+    .admin-actions .button {
+        width: 100%;
+        justify-content: center;
+    }
+}
