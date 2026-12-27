@@ -41,7 +41,7 @@ A free, open source, self-hosted file and image sharing solution with ShareX int
 
 ## Requirements
 
-- PHP 8.1 or higher (required for QR code generation)
+- PHP 8.2 or higher (required for QR code generation)
 - MySQL 5.7+ or MariaDB 10.3+
 - Web server (Apache/Nginx)
 - PHP GD extension (for image manipulation and QR codes)
@@ -66,7 +66,7 @@ A free, open source, self-hosted file and image sharing solution with ShareX int
 5. Make sure upload directories are writable by your web server
 6. Access your site and login to the admin area at `/admin.php`
 
-**Note:** If QR codes are not working, make sure you've run `composer install` and that PHP 8.1+ is installed with the GD extension enabled.
+**Note:** If QR codes are not working, make sure you've run `composer install` and that PHP 8.2+ is installed with the GD extension enabled.
 
 ## Discord Notifications Setup
 
@@ -110,7 +110,7 @@ Schedule files to be automatically removed from the server after a set time—us
 4. Choose a preset (**1 hour**, **24 hours**, **7 days**, **30 days**) or enter a **custom** duration (e.g. 5 hours, 3 days)
 5. The file will be deleted from the server when the time is up
 
-Scheduled deletions run **on every page load** across the site (homepage, share page, admin, gallery, uploads, short links). As soon as the delay has passed, the file is removed the next time anyone visits any part of your site. No cron job is required.
+Scheduled deletions run **on every page load** across the site (homepage, share page, admin, gallery, uploads, short links, and when someone views an image or video at `/img/...`). As soon as the delay has passed, the file is removed the next time anyone visits any part of your site—including opening the image link directly. No cron job is required.
 
 ## ShareX Configuration
 
