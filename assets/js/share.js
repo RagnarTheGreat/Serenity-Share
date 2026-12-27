@@ -5,6 +5,11 @@
 
 let currentUpload = null;
 
+function getCsrfToken() {
+    const input = document.querySelector('input[name="csrf_token"]');
+    return input ? input.value : "";
+}
+
 // Initialize file input event listener
 document.addEventListener("DOMContentLoaded", function() {
     document.getElementById("uploadProgress").classList.add("hidden");
@@ -26,7 +31,7 @@ function uploadFiles() {
     
     const formData = new FormData();
     formData.append("create_share", "1");
-    formData.append("secret_key", secretKey);
+    formData.append("csrf_token", getCsrfToken());
     
     let totalSize = 0;
     for (let i = 0; i < files.length; i++) {
@@ -165,6 +170,7 @@ function proceedWithDelete() {
     
     formData.append("delete_share", "1");
     formData.append("share_id", shareId);
+    formData.append("csrf_token", getCsrfToken());
     
     fetch("share.php", {
         method: "POST",
@@ -319,6 +325,7 @@ document.getElementById('shareForm').addEventListener('submit', function(e) {
     
     // Add form fields
     formData.append('create_share', '1');
+    formData.append('csrf_token', getCsrfToken());
     
     const expiration = document.getElementById('expiration').value;
     if (expiration) {
