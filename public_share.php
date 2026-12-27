@@ -2,11 +2,14 @@
 require_once('config.php');
 require_once('includes/utilities.php');
 require_once('includes/auto_delete_cleanup.php');
+require_once('includes/session.php');
 require_once('templates/error.php');
 
-// Add error logging
+initSecureSession();
+
+$debug = !empty($config['debug']);
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', $debug ? 1 : 0);
 ini_set('error_log', 'logs/share_errors.log');
 
 // Validate share ID format
@@ -19,10 +22,11 @@ $shareId = $_GET['id'];
 $sharePath = $config['share_dir'] . $shareId;
 $metadataPath = $sharePath . '/metadata.json';
 
-// Add debug logging
-error_log("Accessing share: $shareId");
-error_log("Share path: $sharePath");
-error_log("Metadata path: $metadataPath");
+if ($debug) {
+    error_log("Accessing share: $shareId");
+    error_log("Share path: $sharePath");
+    error_log("Metadata path: $metadataPath");
+}
 
 // Check if share exists
 if (!file_exists($metadataPath)) {
@@ -59,9 +63,10 @@ if (time() > $metadata['expires']) {
 }
 
 // Check for temporary access key
-$hasAccess = isset($_GET['key']) && 
+$hasAccess = (isset($_GET['key']) && 
     isset($metadata['temp_access_key']) && 
-    $metadata['temp_access_key'] === $_GET['key'];
+    hash_equals((string) $metadata['temp_access_key'], (string) $_GET['key']))
+    || !empty($_SESSION['unlocked_shares'][$shareId]);
 
 // Check password if not using temp access key
 if (!$hasAccess && isset($metadata['password'])) {
@@ -69,9 +74,12 @@ if (!$hasAccess && isset($metadata['password'])) {
         // Show password form
         ?>
         <!DOCTYPE html>
-        <html>
+        <html lang="en">
         <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title>Protected Share</title>
+            <link rel="stylesheet" href="assets/css/theme.css">
             <link rel="stylesheet" href="assets/css/style.css">
             <link rel="stylesheet" href="assets/css/public-share.css">
         </head>
@@ -95,10 +103,11 @@ if (!$hasAccess && isset($metadata['password'])) {
         exit;
     } else {
         // Verify password
-        $hasAccess = password_verify($_POST['password'], $metadata['password']);
+        $hasAccess = password_verify((string) $_POST['password'], $metadata['password']);
         if (!$hasAccess) {
             die("Incorrect password.");
         }
+        $_SESSION['unlocked_shares'][$shareId] = true;
     }
 }
 
@@ -127,24 +136,13 @@ if (!function_exists('formatFileSize')) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Download Shared Files - Serenity Share</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/public-share.css">
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-    <script src="assets/js/public_share.js"></script>
+    <script src="assets/js/public_share.js" defer></script>
 </head>
 <body>
-    <script>
-    // Disable particles.js temporarily
-    document.addEventListener('DOMContentLoaded', function() {
-        const particlesEl = document.getElementById('particles-js');
-        if (particlesEl) {
-            particlesEl.style.display = 'none';
-        }
-    });
-    </script>
-
-    <div id="particles-js" style="pointer-events: none;"></div>
-    <div class="container" style="position: relative; z-index: 100;">
+    <div class="container">
         <div class="share-header">
             <h1>Shared Files</h1>
             <p>Access and download your shared files securely</p>
@@ -185,7 +183,7 @@ if (!function_exists('formatFileSize')) {
         </div>
 
         <div class="share-actions">
-            <a href="download.php?id=<?php echo $shareId; ?>&all=1" class="button">
+            <a href="download.php?id=<?php echo htmlspecialchars($shareId); ?>&all=1" class="button">
                 <i class="fas fa-download"></i>
                 Download All Files
             </a>
