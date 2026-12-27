@@ -20,10 +20,15 @@ header("X-XSS-Protection: 1; mode=block");
 header("Referrer-Policy: strict-origin-when-cross-origin");
 
 // Get the short code from query parameter
-$code = $_GET['c'] ?? '';
+$code = (string) ($_GET['c'] ?? '');
 
-if (empty($code)) {
+if ($code === '') {
     showError(400, t('shorten.invalid_link', 'Invalid Link'), t('shorten.no_code', 'No short code provided.'));
+    exit;
+}
+
+if (!preg_match('/^[a-zA-Z0-9]+$/', $code)) {
+    showError(404, t('shorten.link_not_found', 'Link Not Found'), t('shorten.link_not_exist', 'This shortened link does not exist or has been deleted.'));
     exit;
 }
 
@@ -37,7 +42,7 @@ if (!file_exists($linkFile)) {
 
 $linkData = json_decode(file_get_contents($linkFile), true);
 
-if (!$linkData) {
+if (!is_array($linkData) || !isset($linkData['original_url'], $linkData['expires'])) {
     showError(500, t('shorten.error', 'Error'), t('shorten.load_failed', 'Failed to load link data.'));
     exit;
 }
