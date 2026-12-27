@@ -14,6 +14,16 @@ Header set Content-Security-Policy "default-src 'self'; \
     frame-ancestors 'none'; \
     form-action 'self';"
 
+# Direct files under /img/ are binary image/video — strip HTML-oriented headers so link
+# unfurl services (Discord, Slack, etc.) get a clean response. SetEnvIf runs before merge.
+<IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "^/img/" SERENITY_MEDIA=1
+</IfModule>
+<IfModule mod_headers.c>
+    Header always unset Content-Security-Policy env=SERENITY_MEDIA
+    Header always unset X-Frame-Options env=SERENITY_MEDIA
+</IfModule>
+
 # Protect sensitive files
 # <FilesMatch "\.(php|json|txt)$">
 #     Order Deny,Allow
@@ -36,6 +46,11 @@ Header set Content-Security-Policy "default-src 'self'; \
 # Basic rewrite rules
 RewriteEngine On
 RewriteBase /
+
+# Never execute scripts from user-writable directories
+<IfModule mod_rewrite.c>
+    RewriteRule ^(img|thumbnails|shares|links|backups|cache|tmp)/.*\.(php[0-9]?|phtml|phar|pht|phps|cgi|pl|py)$ - [F,L,NC]
+</IfModule>
 
 # Protect logs directory
 <IfModule mod_rewrite.c>
@@ -104,7 +119,7 @@ Options -Indexes
 RewriteRule ^s/([a-zA-Z0-9]+)$ public_share.php?id=$1 [L,QSA]
 RewriteRule ^l/([a-zA-Z0-9]+)$ l.php?c=$1 [L,QSA]
 
-ErrorDocument 403 /error.php?code=403
+ErrorDocument 403 /templates/error.php
 ErrorDocument 404 /templates/error.php
 
 <IfModule mod_php.c>
