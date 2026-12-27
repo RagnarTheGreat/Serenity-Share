@@ -1,6 +1,6 @@
 <?php
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 
 require_once('config.php');
 require_once('includes/utilities.php');
@@ -38,11 +38,8 @@ $GLOBALS['_CACHE'] = [];
 function checkIPWhitelistOptimized() {
     global $config;
     
-    // Get the actual client IP
+    // X-Forwarded-For is client-controlled, so only the connection address is trusted
     $ip = $_SERVER['REMOTE_ADDR'];
-    if (isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-    }
     
     // Check if IP is in whitelist
     if (!in_array($ip, $config['admin_ips'])) {
@@ -145,6 +142,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['username']) && isset(
         error_log("Checking credentials for username: " . $username);
         
         if ($username === $valid_username && password_verify($password, $valid_password)) {
+            session_regenerate_id(true);
+            $_SESSION['last_regeneration'] = time();
             $_SESSION['logged_in'] = true;
             $_SESSION['username'] = $username;
             $_SESSION['last_activity'] = time();
@@ -207,6 +206,7 @@ if (!isset($_SESSION['logged_in'])) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Admin Login</title>
+        <link rel="stylesheet" href="assets/css/theme.css">
         <link rel="stylesheet" href="assets/css/style.css">
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <style>
@@ -293,64 +293,49 @@ function showMessage($title, $message) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title><?php echo htmlspecialchars($title); ?></title>
+        <link rel="stylesheet" href="assets/css/theme.css">
+        <link rel="stylesheet" href="assets/css/style.css">
         <style>
-            body {
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-                background: #f8f9fa;
-                margin: 0;
-                padding: 20px;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                min-height: 100vh;
-            }
+            .message-shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
             .message-box {
-                background: white;
-                padding: 30px;
-                border-radius: 8px;
-                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-                max-width: 500px;
+                background: var(--color-surface);
+                border: 1px solid var(--color-border);
+                padding: 32px;
+                border-radius: var(--radius-lg);
+                box-shadow: var(--shadow-md);
+                max-width: 480px;
                 width: 100%;
                 text-align: center;
             }
-            h1 {
-                color: #dc3545;
-                margin: 0 0 20px 0;
-                font-size: 24px;
-                font-weight: 500;
+            .message-box h1 {
+                font-family: var(--font-display);
+                color: var(--color-danger);
+                margin: 0 0 16px;
+                font-size: 1.35rem;
             }
-            p {
-                color: #6c757d;
-                margin: 0;
-                line-height: 1.5;
-                font-size: 16px;
-            }
-            .back-link {
-                margin-top: 20px;
-                display: inline-block;
-                color: #007bff;
-                text-decoration: none;
-            }
-            .back-link:hover {
-                text-decoration: underline;
-            }
+            .message-box p { color: var(--color-muted); margin: 0 0 20px; line-height: 1.5; }
+            .back-link { color: var(--color-teal); text-decoration: none; font-weight: 500; }
+            .back-link:hover { text-decoration: underline; }
             .debug-info {
                 margin-top: 20px;
-                padding: 10px;
-                background: #f8f9fa;
-                border: 1px solid #ddd;
-                border-radius: 4px;
-                font-family: monospace;
+                padding: 12px;
+                background: var(--color-bg-elevated);
+                border: 1px solid var(--color-border);
+                border-radius: var(--radius-sm);
+                font-family: var(--font-mono);
                 font-size: 12px;
                 white-space: pre-wrap;
+                text-align: left;
+                color: var(--color-muted);
             }
         </style>
     </head>
     <body>
+        <div class="message-shell">
         <div class="message-box">
             <h1><?php echo htmlspecialchars($title); ?></h1>
             <p><?php echo htmlspecialchars($message); ?></p>
-            <a href="javascript:history.back()" class="back-link">← Go Back</a>
+            <a href="javascript:history.back()" class="back-link">← Go back</a>
             
             <?php if (isset($config['debug']) && $config['debug']): ?>
             <div class="debug-info">
@@ -366,6 +351,7 @@ function showMessage($title, $message) {
             </div>
             <?php endif; ?>
         </div>
+        </div>
     </body>
     </html>
     <?php
@@ -380,7 +366,10 @@ if (isset($_SESSION['logged_in'])) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title><?php echo t('admin.dashboard.title', 'Admin Dashboard'); ?></title>
+        <link rel="stylesheet" href="assets/css/theme.css">
         <link rel="stylesheet" href="assets/css/style.css">
+        <link rel="stylesheet" href="assets/css/navigation.css">
+        <link rel="stylesheet" href="assets/css/admin.css">
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <meta name="csrf-token" content="<?php echo $_SESSION['csrf_token']; ?>">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
