@@ -14,15 +14,13 @@ error_reporting(E_ALL);
 
 
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: POST');
 
 try {
-    // Optional: validate secret key for gallery uploads
-    if (isset($_POST['secret_key'])) {
-        if (!hash_equals($config['secret_key'], (string)$_POST['secret_key'])) {
-            throw new Exception('Invalid secret key');
-        }
+    // Gallery sends "secret_key"; the ShareX config (.sxcu) sends "secret"
+    $providedSecret = (string) ($_POST['secret_key'] ?? $_POST['secret'] ?? '');
+    if ($providedSecret === '' || !hash_equals((string) $config['secret_key'], $providedSecret)) {
+        http_response_code(403);
+        throw new Exception('Invalid secret key');
     }
 
     $uploadedFiles = [];
