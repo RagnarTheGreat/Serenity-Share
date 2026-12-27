@@ -1,0 +1,79 @@
+/* Serenity Share — design tokens (load before other app CSS) */
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Syne:wght@400..800&display=swap");
+
+:root {
+    --font-display: "Syne", system-ui, sans-serif;
+    --font-sans: "DM Sans", system-ui, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, monospace;
+
+    --color-bg: #080a0d;
+    --color-bg-elevated: #0e1118;
+    --color-surface: #141922;
+    --color-surface-2: #1a202c;
+    --color-border: #2d3548;
+    --color-border-strong: #3d4659;
+
+    --color-text: #e8eaef;
+    --color-muted: #8b93a1;
+    --color-faint: #5c6570;
+
+    --color-accent: #c9a962;
+    --color-accent-hover: #dcc07a;
+    --color-accent-muted: rgba(201, 169, 98, 0.14);
+
+    --color-teal: #3ecfbc;
+    --color-teal-dim: #2a9d8f;
+
+    --color-danger: #e85d5d;
+    --color-danger-dim: #b84040;
+    --color-success: #4ade80;
+    --color-warning: #fbbf24;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-glow: 0 0 0 1px rgba(201, 169, 98, 0.12), 0 12px 40px rgba(0, 0, 0, 0.5);
+
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Legacy names used across PHP/CSS */
+    --bg-color: var(--color-bg);
+    --text-color: var(--color-text);
+    --secondary-text: var(--color-muted);
+    --text-light: var(--color-muted);
+    --border-color: var(--color-border);
+    --element-bg: var(--color-surface);
+    --card-bg: var(--color-surface);
+    --bg-darker: var(--color-bg-elevated);
+
+    --primary-color: var(--color-accent);
+    --primary-dark: var(--color-teal-dim);
+    /* Darker brass for hovers on gold-tinted controls (e.g. gallery QR) */
+    --primary-color-dark: #9a7d42;
+    --accent-color: var(--color-teal);
+    --hover-color: var(--color-accent-hover);
+    --danger-color: var(--color-danger);
+    --success-color: var(--color-success);
+    --warning-color: var(--color-warning);
+
+    --text-primary: var(--color-text);
+    --text-secondary: var(--color-muted);
+    --bg-primary: var(--color-bg);
+    --bg-secondary: var(--color-surface-2);
+
+    --border-radius: var(--radius-md);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
