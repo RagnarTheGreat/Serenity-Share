@@ -53,6 +53,8 @@ use Endroid\QrCode\Encoding\Encoding;
 // Get the URL to encode from query parameter
 $url = isset($_GET['url']) ? urldecode($_GET['url']) : '';
 $size = isset($_GET['size']) ? intval($_GET['size']) : 400;
+// GD allocates size² pixels; unbounded values can exhaust memory
+$size = max(100, min($size, 1000));
 
 // Validate URL
 if (empty($url)) {
@@ -74,12 +76,14 @@ if (!filter_var($url, FILTER_VALIDATE_URL) && !preg_match('#^https?://#', $url))
 
 // Create QR code
 try {
-    $qrCode = QrCode::create($url)
-        ->setEncoding(new Encoding('UTF-8'))
-        ->setSize($size)
-        ->setMargin(10)
-        ->setForegroundColor(new Color(0, 0, 0))
-        ->setBackgroundColor(new Color(255, 255, 255));
+    $qrCode = new QrCode(
+        data: $url,
+        encoding: new Encoding('UTF-8'),
+        size: $size,
+        margin: 10,
+        foregroundColor: new Color(0, 0, 0),
+        backgroundColor: new Color(255, 255, 255)
+    );
 
     $writer = new PngWriter();
     $result = $writer->write($qrCode);
@@ -94,13 +98,13 @@ try {
     
     // End output buffering
     ob_end_flush();
-} catch (Exception $e) {
+} catch (Throwable $e) {
     ob_clean();
     http_response_code(500);
     header('Content-Type: text/plain');
     error_log('QR Code Error: ' . $e->getMessage());
     ob_end_flush();
-    die('Error generating QR code: ' . $e->getMessage());
+    die('Error generating QR code');
 }
 ?>
 
