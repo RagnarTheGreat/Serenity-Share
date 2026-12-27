@@ -12,7 +12,7 @@ $config = array(
     'max_expire_time' => 2592000,         // 30 days
     'admin_username' => 'admin',
     'password' => 'GET YOUR PASSWORD HASH FROM /hash_password.php',
-    'debug' => true,
+    'debug' => false, // Shows PHP errors on pages and writes verbose logs; only enable while troubleshooting
     'ip_whitelist_enabled' => true,  // Set to true to enable IP whitelist
     'admin_ips' => array(
         '127.0.0.1',           // localhost
@@ -36,4 +36,3 @@ foreach ($required_dirs as $dir) {
         die("Error: {$config[$dir]} directory must be writable");
     }
 }
-?> 
