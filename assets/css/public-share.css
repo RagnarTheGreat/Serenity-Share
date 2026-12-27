@@ -1,54 +1,24 @@
-:root {
-    --bg-color: #fff;
-    --text-color: #000;
-    --accent-color: #4f46e5;
-    --primary-color: #4f46e5;
-    --primary-dark: #4338ca;
-    --border-color: #e5e7eb;
-    --element-bg: #f8fafc;
-    --secondary-text: #64748b;
-    --danger-color: #dc2626;
-    --success-color: #059669;
-    --card-bg: var(--element-bg);
-    --border-radius: 8px;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg-color: #1f2937;
-        --text-color: #fff;
-        --border-color: #374151;
-        --element-bg: #111827;
-        --secondary-text: #9ca3af;
-    }
-}
+/* Public share download page — requires assets/css/theme.css first */
 
 body {
-    background: var(--bg-color);
-    color: var(--text-color);
+    background: var(--color-bg);
+    background-image:
+        radial-gradient(ellipse 80% 50% at 100% 0%, rgba(201, 169, 98, 0.06), transparent 50%),
+        radial-gradient(ellipse 60% 40% at 0% 100%, rgba(62, 207, 188, 0.05), transparent 45%);
+    color: var(--color-text);
     min-height: 100vh;
     line-height: 1.6;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
     margin: 0;
-    padding: 20px;
-}
-
-#particles-js {
-    position: fixed;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    top: 0;
-    left: 0;
-    pointer-events: none;
+    padding: 24px;
 }
 
 .container {
     position: relative;
-    z-index: 10;
-    max-width: 1000px;
+    z-index: 1;
+    max-width: 920px;
     margin: 0 auto;
-    padding: 40px 20px;
+    padding: 32px 20px 48px;
 }
 
 .share-header {
@@ -58,15 +28,18 @@ body {
 }
 
 .share-header h1 {
-    font-size: 2.5em;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4vw, 2.35rem);
     font-weight: 700;
-    margin-bottom: 15px;
-    color: var(--text-color);
+    letter-spacing: -0.03em;
+    margin-bottom: 12px;
+    color: var(--color-text);
 }
 
 .share-header p {
-    color: var(--secondary-text);
-    font-size: 1.1em;
+    color: var(--color-muted);
+    font-size: 1.05rem;
+    margin: 0;
 }
 
 .share-info {
@@ -188,20 +161,21 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 20px;
-    background: var(--primary-color);
-    color: #fff;
-    border-radius: var(--border-radius);
+    padding: 12px 22px;
+    background: linear-gradient(165deg, var(--color-accent) 0%, #a88b4a 100%);
+    color: #0a0a0a;
+    border-radius: var(--radius-md);
     text-decoration: none;
-    font-weight: 500;
-    transition: background .2s ease;
-    border: 0;
+    font-weight: 600;
+    transition: opacity 0.2s, transform 0.15s;
+    border: 1px solid rgba(201, 169, 98, 0.35);
     cursor: pointer;
 }
 
 .button:hover,
 .download-button:hover {
-    background: var(--primary-dark);
+    opacity: 0.95;
+    transform: translateY(-1px);
 }
 
 .share-actions {
@@ -284,5 +258,183 @@ body {
     
     .file-size {
         font-size: 0.8em;
+    }
+}
+
+/* QR Code Button */
+.button-qr {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.button-qr:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.button-qr .qr-icon {
+    font-size: 1.1em;
+}
+
+/* QR Code Modal */
+.qr-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--element-bg);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    z-index: 1001;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.qr-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+}
+
+.qr-modal-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.qr-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.qr-modal-header h3 {
+    margin: 0;
+    color: var(--text-color);
+    font-size: 1.5em;
+}
+
+.qr-modal-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: var(--secondary-text);
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.qr-modal-close:hover {
+    background: var(--card-bg);
+    color: var(--text-color);
+}
+
+.qr-modal-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.qr-code-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    margin: 0 auto;
+}
+
+.qr-code-container img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+.qr-url-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.qr-url-info p {
+    margin: 0;
+    color: var(--secondary-text);
+    font-size: 0.9em;
+}
+
+.qr-url-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-color);
+    color: var(--text-color);
+    font-size: 0.9em;
+    word-break: break-all;
+}
+
+.qr-modal-footer {
+    padding: 20px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.button-copy {
+    background: var(--success-color);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.3s ease;
+}
+
+.button-copy:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+    .qr-modal {
+        width: 95%;
+        max-height: 95vh;
+    }
+
+    .button-qr {
+        width: 100%;
+        justify-content: center;
     }
 }
