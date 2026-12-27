@@ -1,5 +1,9 @@
+# Discord and other apps unfurl pasted URLs using many different user-agents (not only
+# "Discordbot"). A blanket "Disallow: /" blocks those fetches unless /img/ is explicitly
+# allowed first — more specific rules win for paths under /img/.
+#
+# Public direct file URLs: https://example.com/img/filename.png
+
 User-agent: *
+Allow: /img/
 Disallow: /
-Disallow: /img/
-Disallow: /logs/
-Disallow: /backups/
